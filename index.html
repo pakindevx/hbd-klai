@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy 17th Birthday, Klai ✨ — Cosmic Rose Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-void: #060205;
+      --rose-champagne: #ffd9e8;
+      --rose-pink: #ff9ec2;
+      --rose-hot: #ff4d94;
+      --glass-border: rgba(255, 214, 232, 0.25);
+      --text-ivory: #fff9fc;
+      --text-soft: rgba(255, 230, 240, 0.84);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #060205;
+      color: var(--text-ivory);
+      font-family: 'Prompt', 'Plus Jakarta Sans', sans-serif;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #webglWorld {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    .cinema-vignette {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 45%, transparent 32%, rgba(6, 2, 5, 0.74) 100%),
+        radial-gradient(circle at 50% 50%, rgba(255, 110, 170, 0.1), transparent 65%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .top-eyebrow {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: rgba(255, 218, 234, 0.84);
+      z-index: 40;
+      white-space: nowrap;
+      pointer-events: none;
+      text-shadow: 0 2px 14px rgba(255, 120, 175, 0.45);
+    }
+
+    .music-pill {
+      position: fixed;
+      bottom: 24px;
+      right: 26px;
+      z-index: 60;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: rgba(28, 10, 20, 0.62);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--rose-champagne);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+    }
+    .music-pill:hover {
+      background: rgba(255, 130, 180, 0.28);
+      transform: translateY(-2px);
+    }
+
+    .scene {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 24px 78px;
+      z-index: 10;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(0, 16px, 0) scale(0.98);
+      will-change: opacity, transform;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.65s linear;
+    }
+    .scene.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: none;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .serif-display {
+      font-family: 'Cormorant Garamond', 'Playfair Display', serif;
+      font-weight: 600;
+      color: var(--text-ivory);
+      text-shadow: 0 10px 38px rgba(255, 130, 185, 0.42);
+    }
+    .serif-italic {
+      font-family: 'Cormorant Garamond', 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 500;
+    }
+    .micro-label {
+      font-size: 11px;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--rose-pink);
+      margin-bottom: 10px;
+      text-shadow: 0 0 18px rgba(255, 120, 175, 0.55);
+    }
+
+    .pill-cta {
+      margin-top: 22px;
+      padding: 13px 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 214, 232, 0.48);
+      background: linear-gradient(135deg, rgba(255, 110, 170, 0.32), rgba(255, 214, 232, 0.12));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--text-ivory);
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 0 24px rgba(255, 110, 170, 0.22);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.3s ease,
+                  box-shadow 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .pill-cta:hover {
+      background: linear-gradient(135deg, rgba(255, 110, 170, 0.52), rgba(255, 214, 232, 0.25));
+      border-color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 18px 44px rgba(255, 95, 160, 0.5);
+    }
+    .pill-cta:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    /* SCENE 0: COUNTDOWN */
+    .cd-title {
+      font-size: clamp(2.7rem, 6vw, 4.7rem);
+      line-height: 1.04;
+      text-align: center;
+    }
+    .cd-sub-italic {
+      font-size: clamp(1.6rem, 3.3vw, 2.4rem);
+      color: var(--rose-champagne);
+      margin-top: 2px;
+      text-align: center;
+      text-shadow: 0 0 24px rgba(255, 158, 194, 0.35);
+    }
+    .cd-desc {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--text-soft);
+      text-align: center;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+    }
+    .cd-boxes {
+      display: flex;
+      gap: 14px;
+      margin: 26px 0 16px;
+    }
+    .cd-card {
+      width: 78px;
+      padding: 16px 8px;
+      border-radius: 18px;
+      background: rgba(34, 12, 24, 0.42);
+      border: 1px solid rgba(255, 206, 224, 0.32);
+      backdrop-filter: blur(16px);
+      text-align: center;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.16), 0 0 22px rgba(255, 110, 170, 0.14);
+    }
+    .cd-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 34px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1;
+      text-shadow: 0 0 16px rgba(255, 175, 208, 0.45);
+    }
+    .cd-unit {
+      margin-top: 8px;
+      font-size: 9.5px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--rose-champagne);
+    }
+
+    /* SCENE 1: GIFT OVERLAY */
+    .gift-hud-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 74vh;
+      width: 100%;
+      pointer-events: none;
+    }
+    .gift-action-btn {
+      pointer-events: auto;
+      margin-top: 0;
+    }
+
+    /* SCENE 2: YOUR SPECIAL DAY */
+    .orbital-rings {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 196, 220, 0.14);
+      pointer-events: none;
+      animation: spinSlow 45s linear infinite;
+    }
+    .orbital-rings::before {
+      content: '';
+      position: absolute;
+      inset: 55px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 196, 220, 0.22);
+      animation: spinSlowReverse 30s linear infinite;
+    }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinSlowReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+    /* SCENE 3: TYPEWRITER HEARTFELT LETTER */
+    .letter-panel {
+      width: 100%;
+      max-width: 580px;
+      background: rgba(26, 9, 18, 0.68);
+      border: 1px solid rgba(255, 206, 224, 0.3);
+      border-radius: 22px;
+      padding: 26px 28px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      margin-top: 10px;
+      pointer-events: auto;
+    }
+    .letter-salutation {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--rose-champagne);
+      margin-bottom: 12px;
+    }
+    .letter-content {
+      font-family: 'Prompt', sans-serif;
+      font-weight: 300;
+      font-size: 14.5px;
+      line-height: 1.88;
+      color: #fff6fa;
+      min-height: 205px;
+      max-height: 44vh;
+      overflow-y: auto;
+      white-space: pre-line;
+      padding-right: 6px;
+      scroll-behavior: smooth;
+    }
+    .letter-content::-webkit-scrollbar { width: 4px; }
+    .letter-content::-webkit-scrollbar-thumb {
+      background: rgba(255, 175, 204, 0.4);
+      border-radius: 999px;
+    }
+    .caret {
+      display: inline-block;
+      width: 2px;
+      height: 16px;
+      background: var(--rose-pink);
+      margin-left: 3px;
+      vertical-align: middle;
+      animation: caretBlink 0.8s infinite;
+    }
+    @keyframes caretBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+    /* SCENE 4: PRE-GALAXY COSMIC WARP & HEART CONVERGENCE */
+    .warp-gate-hud {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 76vh;
+      width: 100%;
+      pointer-events: none;
+    }
+    .warp-title-box {
+      text-align: center;
+      padding: 14px 24px;
+      border-radius: 20px;
+      background: rgba(24, 8, 16, 0.46);
+      border: 1px solid rgba(255, 206, 224, 0.24);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45), 0 0 30px rgba(255, 95, 160, 0.18);
+    }
+    .warp-btn-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      pointer-events: auto;
+    }
+
+    /* SCENE 5: ORBITING 3D WISH TAGS & GLASS CARD */
+    .orbit-labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 16;
+      overflow: hidden;
+    }
+    .orbit-star-pill {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      color: #fff2f7;
+      background: rgba(34, 10, 22, 0.65);
+      border: 1px solid rgba(255, 180, 212, 0.38);
+      backdrop-filter: blur(8px);
+      pointer-events: auto;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      will-change: transform, opacity;
+    }
+    .orbit-star-pill:hover,
+    .orbit-star-pill.selected {
+      background: rgba(255, 77, 148, 0.62);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 0 22px rgba(255, 95, 160, 0.8);
+      z-index: 20;
+    }
+
+    .galaxy-hud-top {
+      position: fixed;
+      top: 50px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 25;
+      pointer-events: none;
+      width: 92%;
+      max-width: 680px;
+    }
+
+    .galaxy-wish-card {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      width: 92%;
+      max-width: 580px;
+      padding: 18px 24px;
+      border-radius: 22px;
+      background: rgba(20, 7, 14, 0.76);
+      border: 1px solid rgba(255, 196, 220, 0.36);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 36px rgba(255, 95, 160, 0.22);
+      text-align: center;
+      pointer-events: auto;
+    }
+
+    .galaxy-star-badge {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--rose-pink);
+      margin-bottom: 6px;
+    }
+
+    .galaxy-thai-quote {
+      font-family: 'Prompt', sans-serif;
+      font-size: clamp(1.05rem, 2.2vw, 1.32rem);
+      font-weight: 400;
+      color: #fff9fc;
+      line-height: 1.55;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 0 4px 18px rgba(255, 130, 180, 0.45);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .galaxy-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mini-chip-btn {
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 206, 224, 0.34);
+      background: rgba(255, 158, 194, 0.16);
+      color: var(--rose-champagne);
+      font-family: 'Prompt', sans-serif;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mini-chip-btn:hover {
+      background: rgba(255, 158, 194, 0.38);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* SCENE 6: BIRTHDAY WISHES CARD */
+    .wishes-card {
+      width: 100%;
+      max-width: 560px;
+      background: rgba(26, 9, 18, 0.68);
+      border: 1px solid rgba(255, 206, 224, 0.3);
+      border-radius: 22px;
+      padding: 32px 28px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      text-align: center;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.58);
+      pointer-events: auto;
+    }
+
+    /* SCENE 7: GRAND FINALE MORPHING TEXT */
+    .finale-morph-text {
+      font-family: 'Prompt', 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 4.2vw, 3.1rem);
+      font-weight: 500;
+      color: var(--text-ivory);
+      text-align: center;
+      min-height: 86px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .progress-dots {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 9px;
+      z-index: 50;
+    }
+    .p-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 206, 224, 0.3);
+      border: none;
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .p-dot.active {
+      width: 26px;
+      background: var(--rose-pink);
+      box-shadow: 0 0 12px var(--rose-pink);
+    }
+
+    @media (max-width: 768px) {
+      .orbital-rings { width: 320px; height: 320px; }
+      .music-pill { bottom: 60px; right: 50%; transform: translateX(50%); }
+      .galaxy-wish-card { bottom: 98px; padding: 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="webglWorld"></canvas>
+  <div class="cinema-vignette"></div>
+
+  <audio id="bgMusic" loop preload="auto">
+    <source src="assets/bgm.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="top-eyebrow" id="topEyebrow">COUNTING THE MOMENT</div>
+
+  <button class="music-pill" onclick="toggleMusic()">
+    <span id="musicIcon">♫</span>
+    <span id="musicText">SOUND ON</span>
+  </button>
+
+  <!-- SCENE 0: COUNTDOWN -->
+  <section class="scene active" id="scene-0">
+    <h1 class="serif-display cd-title">Klai’s Special Day</h1>
+    <div class="serif-italic cd-sub-italic">is Coming</div>
+    <p class="cd-desc">ช่วงเวลาพิเศษของรุ่นน้องสตรีมเมอร์คนเก่งกำลังจะเริ่มขึ้นแล้ว ✨</p>
+
+    <div class="cd-boxes">
+      <div class="cd-card"><div class="cd-num" id="d-val">00</div><div class="cd-unit">Days</div></div>
+      <div class="cd-card"><div class="cd-num" id="h-val">00</div><div class="cd-unit">Hours</div></div>
+      <div class="cd-card"><div class="cd-num" id="m-val">00</div><div class="cd-unit">Mins</div></div>
+      <div class="cd-card"><div class="cd-num" id="s-val">03</div><div class="cd-unit">Secs</div></div>
+    </div>
+
+    <p style="font-size: 12.5px; color: var(--rose-champagne); margin-top: 4px; text-shadow: 0 2px 12px rgba(0,0,0,0.7);">
+      วันนี้คือวันเกิดครบรอบ 17 ปีของคุณใกล้แล้ว 🎂
+    </p>
+    <button class="pill-cta" onclick="switchScene(1)">
+      <span>🎁 OPEN YOUR GIFT →</span>
+    </button>
+  </section>
+
+  <!-- SCENE 1: STARLIGHT PARTICLE GIFT -->
+  <section class="scene" id="scene-1">
+    <div class="gift-hud-wrapper">
+      <div class="micro-label">✦ A GIFT WOVEN FROM STARLIGHT ✦</div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+        <p style="font-size: 13.5px; color: var(--rose-champagne); letter-spacing: 0.06em; text-shadow: 0 2px 12px rgba(0,0,0,0.85);">
+          ✨ แตะที่กล่องแสงตรงกลาง หรือกดปุ่มด้านล่างเพื่อเปิดของขวัญ ✨
+        </p>
+        <button class="pill-cta gift-action-btn" onclick="triggerOpenGift()">
+          <span>✨ เปิดกล่องของขวัญเลย</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 2: YOUR SPECIAL DAY -->
+  <section class="scene" id="scene-2">
+    <div class="orbital-rings"></div>
+    <div style="text-align: center; max-width: 640px; z-index: 5;">
+      <div class="micro-label">✦ A UNIVERSE OF ADMIRATION ✦</div>
+      <h1 class="serif-display" style="font-size: clamp(3rem, 6.5vw, 5.2rem); line-height: 0.98;">
+        Your<br>Special Day
+      </h1>
+      <p class="serif-italic" style="font-size: 19px; color: var(--rose-champagne); margin-top: 12px;">
+        Celebrating 17 years of authenticity, passion & pure charm — Khun Klai
+      </p>
+      <button class="pill-cta" onclick="switchScene(3)">
+        <span>💌 READ MY LETTER →</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- SCENE 3: TYPEWRITER HEARTFELT LETTER -->
+  <section class="scene" id="scene-3">
+    <h2 class="serif-display" style="font-size: clamp(2.2rem, 4.5vw, 3.2rem);">Happy Birthday</h2>
+    <div class="letter-panel">
+      <div class="letter-salutation">HAPPY BIRTHDAY KHUN KLAI (17TH) 🤍</div>
+      <div class="letter-content" id="letterTypingArea"></div>
+    </div>
+    <button class="pill-cta" onclick="switchScene(4)">
+      <span>⚡ เปิดประตูสู่กาแล็กซี →</span>
+    </button>
+  </section>
+
+  <!-- SCENE 4: PRE-GALAXY COSMIC WARP & HEART CONVERGENCE -->
+  <section class="scene" id="scene-4">
+    <div class="warp-gate-hud">
+      <div class="warp-title-box">
+        <div class="micro-label" style="margin-bottom: 4px;">✦ COSMIC WARP & CONSTELLATION HEART ✦</div>
+        <h2 class="serif-display" style="font-size: clamp(1.9rem, 4vw, 2.9rem); line-height: 1.1;">
+          Entering Klai’s 17th Universe
+        </h2>
+        <p style="font-size: 13px; color: var(--rose-champagne); margin-top: 6px;">
+          ดวงดาวกำลังรวมตัวกันเป็นหัวใจและเกลียวแสงก่อนเปิดม่านกาแล็กซี ✨
+        </p>
+      </div>
+
+      <div class="warp-btn-group">
+        <button class="pill-cta" style="margin-top: 0;" onclick="triggerWarpBurst()">
+          <span>💥 ระเบิดพลังดวงดาว</span>
+        </button>
+        <button class="pill-cta" style="margin-top: 0;" onclick="switchScene(5)">
+          <span>🌌 เข้าสู่กาแล็กซี 17 ดวง →</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 5: 3D GALAXY & 17 THAI WISHES -->
+  <section class="scene" id="scene-5" style="padding: 0;">
+    <div class="orbit-labels-layer" id="orbitLabelsLayer"></div>
+
+    <div class="galaxy-hud-top">
+      <div class="micro-label" style="margin-bottom: 4px;">✦ 3D PARTICLE HEART & GALAXY • DRAG TO ORBIT ✦</div>
+      <h2 class="serif-display" style="font-size: clamp(1.8rem, 3.8vw, 2.7rem);">Galaxy of 17 Wishes</h2>
+    </div>
+
+    <div class="galaxy-wish-card">
+      <div class="galaxy-star-badge" id="galaxyStarLabel">
+        ✦ ดวงที่ #01 / 17 • แตะป้ายรอบวงแหวนหรือกดปุ่มด้านล่างได้เลย ✦
+      </div>
+      <div class="galaxy-thai-quote" id="galaxyThaiQuote">
+        “สุขสันต์วันเกิดอายุ 17 ปีนะคุณใกล้ แค่เห็นรอยยิ้มก็ทำให้วันธรรมดาอบอุ่นขึ้นเยอะเลย”
+      </div>
+      <div class="galaxy-controls-bar">
+        <button class="mini-chip-btn" onclick="prevGalaxyWish()">❮ ก่อนหน้า</button>
+        <button class="mini-chip-btn" onclick="triggerGalaxySurge()">✦ ปั่นกาแล็กซี</button>
+        <button class="mini-chip-btn" onclick="nextGalaxyWish()">ถัดไป ❯</button>
+        <button class="mini-chip-btn" style="background: rgba(255, 77, 148, 0.45); border-color: #ffd1e3; color: #fff;" onclick="switchScene(6)">
+          ไปต่อ →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 6: BIRTHDAY WISHES CARD -->
+  <section class="scene" id="scene-6">
+    <div class="wishes-card">
+      <h2 class="serif-display" style="font-size: 2.3rem;">Birthday Wishes</h2>
+      <p class="serif-italic" style="font-size: 16px; color: var(--rose-champagne); margin-top: 4px;">
+        Happy 17th Birthday, Khun Klai 🤍
+      </p>
+      <p style="margin-top: 18px; font-family: 'Prompt', sans-serif; font-weight: 300; font-size: 14.5px; line-height: 1.88; color: #fff4f8;">
+        แค่อยากบอกให้รู้ว่าทุกครั้งที่ได้เห็นคุณใกล้ยิ้มและสนุกกับสิ่งที่ทำ มันทำให้วันธรรมดาดูอบอุ่นขึ้นมาแบบบอกไม่ถูกเลย
+        ขอบคุณที่เป็นรุ่นน้องที่น่ารักและน่าเอ็นดูเสมอมา ขอให้ปีที่ 17 นี้ใจดีกับคุณใกล้มากๆ ขอให้มีแต่รอยยิ้มที่สบายใจ
+        และขอให้รู้ไว้ว่ามีคนคอยชื่นชมและส่งกำลังใจให้ตรงนี้เสมอเลยนะ
+      </p>
+      <button class="pill-cta" onclick="switchScene(7)">
+        <span>🌸 ONE MORE THING →</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- SCENE 7: GRAND FINALE MORPHING TEXT -->
+  <section class="scene" id="scene-7">
+    <div style="text-align: center; max-width: 650px;">
+      <div class="finale-morph-text" id="finaleText">สุขสันต์วันเกิดอายุ 17 ปีนะคุณใกล้ 🎂</div>
+      <p class="serif-italic" style="font-size: 17.5px; color: var(--rose-champagne); margin-top: 6px;">
+        Thank you for simply being you — so genuine, sweet, and effortless.<br>
+        Keep shining at your own pace, Klai. You’re doing wonderfully.
+      </p>
+      <div style="margin-top: 16px; font-size: 14px; letter-spacing: 0.1em; color: var(--rose-pink);">
+        เป็นกำลังใจให้คุณใกล้ยิ้มได้กว้างๆ ในทุกวันเลยนะ 🤍
+      </div>
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <button class="pill-cta" onclick="triggerFinaleLoveBurst()">
+          <span>✦ ส่งกำลังใจให้ใจฟู</span>
+        </button>
+        <button class="pill-cta" onclick="switchScene(0)">
+          <span>↺ เล่นใหม่อีกครั้ง</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="progress-dots" id="progressDots">
+    <button class="p-dot active" onclick="switchScene(0)" title="1"></button>
+    <button class="p-dot" onclick="switchScene(1)" title="2"></button>
+    <button class="p-dot" onclick="switchScene(2)" title="3"></button>
+    <button class="p-dot" onclick="switchScene(3)" title="4"></button>
+    <button class="p-dot" onclick="switchScene(4)" title="5"></button>
+    <button class="p-dot" onclick="switchScene(5)" title="6"></button>
+    <button class="p-dot" onclick="switchScene(6)" title="7"></button>
+    <button class="p-dot" onclick="switchScene(7)" title="8"></button>
+  </div>
+
+  <script>
+    const sceneTitles = [
+      "COUNTING THE MOMENT",
+      "A GIFT WOVEN IN STARLIGHT",
+      "09 DECEMBER • 17TH EDITION",
+      "HEARTFELT LETTER",
+      "COSMIC WARP GATEWAY",
+      "3D GALAXY & 17 WISHES",
+      "WARMEST WISHES",
+      "ALWAYS PROUD OF YOU"
+    ];
+
+    let activeScene = 0;
+    const totalScenes = 8;
+    const BGM_VOLUME = 0.3;
+    const bgMusic = document.getElementById('bgMusic');
+    let isPlaying = false;
+
+    function setMusicUi(playing, labelOverride = null) {
+      const icon = document.getElementById('musicIcon');
+      const text = document.getElementById('musicText');
+      if (playing) {
+        icon.textContent = '♫';
+        text.textContent = labelOverride || 'SOUND ON';
+      } else {
+        icon.textContent = '♪';
+        text.textContent = labelOverride || 'SOUND OFF';
+      }
+    }
+
+    function toggleMusic() {
+      if (!isPlaying) {
+        bgMusic.volume = BGM_VOLUME;
+        bgMusic.play().then(() => {
+          isPlaying = true;
+          setMusicUi(true, 'SOUND ON');
+        }).catch(() => {
+          setMusicUi(false, 'ADD BGM.MP3');
+        });
+      } else {
+        bgMusic.pause();
+        isPlaying = false;
+        setMusicUi(false, 'SOUND OFF');
+      }
+    }
+
+    function autoStartMusic() {
+      if (!isPlaying) {
+        bgMusic.volume = BGM_VOLUME;
+        bgMusic.play().then(() => {
+          isPlaying = true;
+          setMusicUi(true, 'SOUND ON');
+        }).catch(() => {
+          setMusicUi(false, 'TAP FOR SOUND');
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setMusicUi(true, 'SOUND ON');
+      autoStartMusic();
+    });
+    window.addEventListener('pointerdown', autoStartMusic, { once: true });
+    window.addEventListener('keydown', autoStartMusic, { once: true });
+
+    let introSec = 3;
+    const introTimer = setInterval(() => {
+      if (introSec > 0) {
+        introSec--;
+        document.getElementById('s-val').textContent = String(introSec).padStart(2, '0');
+      } else {
+        clearInterval(introTimer);
+      }
+    }, 1000);
+
+    // จดหมายสเตจที่ 3 (ล็อคไว้)
+    const klaiLetter = `สุขสันต์วันเกิดอายุ 17 ปีนะครับคุณใกล้ 🎂✨
+
+ไม่รู้จะเริ่มต้นยังไงให้พอดีกับความรู้สึกดีๆ ที่มีให้เลย แต่พอถึงวันเกิดของคุณใกล้จริงๆ ก็อยากทำอะไรเล็กๆ ที่ตั้งใจทำขึ้นมาเพื่อคุณใกล้โดยเฉพาะ
+
+สิ่งที่ทำให้ชอบและประทับใจในตัวคุณใกล้มากๆ คือเวลาที่ได้เห็นคุณใกล้เปิดสตรีมเล่นเกมแบบเป็นตัวเองสุดๆ ไม่ต้องฝืน ไม่ต้องปรุงแต่ง แค่ตั้งใจเล่น สนุกกับเกม และพูดคุยด้วยความจริงใจ ก็น่ารักและน่าเอ็นดูไปหมดแล้ว ยิ่งเห็นความตั้งใจทีละนิดทีละหน่อย ยิ่งรู้สึกชื่นชมและแอบยิ้มตามได้ง่ายๆ เลย
+
+วัย 17 ปีเป็นอีกก้าวที่สวยงามมากๆ นะครับ ขอให้วันต่อๆ ไปของคุณใกล้มีแต่เรื่องที่ทำให้ใจฟู ยิ้มกว้างได้โดยไม่ต้องฝืน ขอให้ทุกความตั้งใจค่อยๆ งอกงามในแบบที่พอดีกับตัวเอง ไม่ว่าวันไหนจะเหนื่อยหรืออยากพัก ก็ขอให้มีพื้นที่ที่ทำให้หายใจได้โล่งเสมอ
+
+ดีใจนะที่มีรุ่นน้องสตรีมเมอร์ที่น่ารักและเป็นธรรมชาติแบบนี้ให้คอยเอาใจช่วยอยู่ห่างๆ
+สุขสันต์วันเกิดอีกครั้งนะครับคุณใกล้ ขอให้มีความสุขมากๆ ในทุกๆ วันเลยนะ 🤍✨`;
+
+    let typeInterval = null;
+    function runLetterTypewriter() {
+      const box = document.getElementById('letterTypingArea');
+      clearInterval(typeInterval);
+      box.innerHTML = '';
+      let pos = 0;
+      typeInterval = setInterval(() => {
+        if (pos < klaiLetter.length) {
+          box.innerHTML = klaiLetter.slice(0, pos + 1) + '<span class="caret"></span>';
+          box.scrollTop = box.scrollHeight;
+          pos++;
+        } else {
+          clearInterval(typeInterval);
+          box.innerHTML = klaiLetter;
+        }
+      }, 22);
+    }
+
+    // คำอวยพรภาษาไทยสั้นๆ ใจฟู 17 ข้อ (ล็อคไว้)
+    const thaiWishes = [
+      "“สุขสันต์วันเกิดอายุ 17 ปีนะคุณใกล้ แค่เห็นรอยยิ้มก็ทำให้วันธรรมดาอบอุ่นขึ้นเยอะเลย”",
+      "“ชอบเวลาคุณใกล้สตรีมแบบเป็นตัวเองสุดๆ มันน่ารักและน่าเอ็นดูแบบไม่ต้องฝืนเลย”",
+      "“เห็นความตั้งใจเวลาเล่นเกมทีไร ก็แอบยิ้มตามได้ง่ายๆ ตลอดเลยนะ”",
+      "“ขอให้ปีที่ 17 ใจดีกับคุณใกล้มากๆ มีแต่เรื่องน่ารักๆ ที่ทำให้ใจฟูทุกวัน”",
+      "“ไม่ต้องเก่งเกินใคร แค่เป็นคุณใกล้ในแบบที่สบายใจ ก็น่ารักที่สุดแล้ว”",
+      "“ขอให้ทุกวันที่เปิดสตรีมมีแต่พลังงานดีๆ และรอยยิ้มที่จริงใจแบบนี้ไปเรื่อยๆ”",
+      "“เวลาคุณใกล้หัวเราะหรือตื่นเต้นกับเกม มันทำให้บรรยากาศดูสดใสขึ้นจริงๆ นะ”",
+      "“ค่อยๆ โตไปในจังหวะที่พอดีกับตัวเองนะ ทุกก้าวของคุณใกล้มีคุณค่าเสมอ”",
+      "“ขอให้มีแต่เช้าที่สดใส คืนที่นอนหลับสบาย และหัวใจที่เต็มไปด้วยความสุข”",
+      "“เป็นรุ่นน้องสตรีมเมอร์ที่น่ารักและเป็นธรรมชาติมากๆ ดีใจที่ได้คอยเชียร์นะ”",
+      "“ไม่ว่าวันไหนจะเหนื่อยหรืออยากพัก ขอให้มีมุมสบายใจให้หายใจได้โล่งเสมอ”",
+      "“17 ปีแล้วนะ ขอให้เป็นปีที่ความฝันเล็กๆ ค่อยๆ เป็นจริงทีละอย่าง”",
+      "“ความน่ารักน่าเอ็นดูในแบบของคุณใกล้ ไม่ต้องเติมอะไรเพิ่มเลยจริงๆ”",
+      "“ขอให้รายล้อมไปด้วยคนดีๆ ที่คอยเอ็นดูและซัพพอร์ตคุณใกล้ด้วยความจริงใจ”",
+      "“เล่นเกมให้สนุก ยิ้มให้เยอะๆ แล้วเก็บความทรงจำดีๆ ไว้ให้เต็มที่เลยนะ”",
+      "“ส่งกำลังใจนุ่มๆ ไปให้ตรงนี้เสมอเลยนะ คุณใกล้เก่งและน่ารักในแบบของตัวเองมาก”",
+      "“สุขสันต์วันเกิดอีกครั้งนะคุณใกล้ ขอให้มีแต่ความสุขที่ละมุนหัวใจตลอดปีเลย 🤍”"
+    ];
+
+    /* ============================================================
+       THREE.JS UNIFIED 3D ENGINE
+       ============================================================ */
+    const canvas = document.getElementById('webglWorld');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 150);
+    camera.position.set(0, 1.5, 11);
+
+    function createGlowSprite(innerColor, midColor) {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, innerColor);
+      g.addColorStop(0.32, midColor);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const softStarTex = createGlowSprite('rgba(255,255,255,1)', 'rgba(255,165,205,0.65)');
+    const warmBokehTex = createGlowSprite('rgba(255,235,245,0.9)', 'rgba(255,110,170,0.35)');
+
+    // 1. Background Nebula Bokeh
+    const bgGroup = new THREE.Group();
+    scene.add(bgGroup);
+
+    const bgCount = 1400;
+    const bgPos = new Float32Array(bgCount * 3);
+    const bgCol = new Float32Array(bgCount * 3);
+    for (let i = 0; i < bgCount; i++) {
+      bgPos[i * 3] = (Math.random() - 0.5) * 44;
+      bgPos[i * 3 + 1] = (Math.random() - 0.5) * 28;
+      bgPos[i * 3 + 2] = -5 - Math.random() * 26;
+      const c = new THREE.Color().setHSL(0.92 + Math.random() * 0.06, 0.75, 0.72 + Math.random() * 0.25);
+      bgCol[i * 3] = c.r;
+      bgCol[i * 3 + 1] = c.g;
+      bgCol[i * 3 + 2] = c.b;
+    }
+    const bgGeo = new THREE.BufferGeometry();
+    bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
+    bgGeo.setAttribute('color', new THREE.BufferAttribute(bgCol, 3));
+    const bgStars = new THREE.Points(
+      bgGeo,
+      new THREE.PointsMaterial({
+        size: 0.22,
+        map: warmBokehTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.78,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    bgGroup.add(bgStars);
+
+    // 2. Scene 0 Gyroscopic Chrono Rings & Shooting Stars
+    const introFxGroup = new THREE.Group();
+    scene.add(introFxGroup);
+
+    const gyroRing1 = new THREE.Mesh(
+      new THREE.TorusGeometry(4.4, 0.018, 16, 140),
+      new THREE.MeshBasicMaterial({ color: 0xff9ec2, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending })
+    );
+    const gyroRing2 = new THREE.Mesh(
+      new THREE.TorusGeometry(3.6, 0.014, 16, 120),
+      new THREE.MeshBasicMaterial({ color: 0xffd9e8, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending })
+    );
+    const gyroRing3 = new THREE.Mesh(
+      new THREE.TorusGeometry(5.2, 0.01, 16, 150),
+      new THREE.MeshBasicMaterial({ color: 0xff5c9a, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending })
+    );
+    introFxGroup.add(gyroRing1, gyroRing2, gyroRing3);
+
+    const introDustCount = 900;
+    const introDustPos = new Float32Array(introDustCount * 3);
+    const introDustCol = new Float32Array(introDustCount * 3);
+    const introDustMeta = [];
+    for (let i = 0; i < introDustCount; i++) {
+      const r = 2.8 + Math.pow(Math.random(), 0.7) * 5.2;
+      const ang = Math.random() * Math.PI * 2;
+      const y = (Math.random() - 0.5) * 3.4;
+      introDustPos[i * 3] = Math.cos(ang) * r;
+      introDustPos[i * 3 + 1] = y;
+      introDustPos[i * 3 + 2] = Math.sin(ang) * r - 1.5;
+      const c = new THREE.Color().setHSL(0.93 + Math.random() * 0.05, 0.9, 0.74 + Math.random() * 0.24);
+      introDustCol[i * 3] = c.r;
+      introDustCol[i * 3 + 1] = c.g;
+      introDustCol[i * 3 + 2] = c.b;
+      introDustMeta.push({ r, ang, y, spd: 0.12 + Math.random() * 0.25 });
+    }
+    const introDustGeo = new THREE.BufferGeometry();
+    introDustGeo.setAttribute('position', new THREE.BufferAttribute(introDustPos, 3));
+    introDustGeo.setAttribute('color', new THREE.BufferAttribute(introDustCol, 3));
+    const introDustPoints = new THREE.Points(
+      introDustGeo,
+      new THREE.PointsMaterial({
+        size: 0.14,
+        map: softStarTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.88,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    introFxGroup.add(introDustPoints);
+
+    const shootingStars = [];
+    for (let i = 0; i < 6; i++) {
+      const lineGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(-2.6, 1.3, 0)
+      ]);
+      const lineMat = new THREE.LineBasicMaterial({
+        color: 0xffe6f0,
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending
+      });
+      const streak = new THREE.Line(lineGeo, lineMat);
+      introFxGroup.add(streak);
+      shootingStars.push({
+        mesh: streak,
+        active: false,
+        timer: i * 1.4,
+        pos: new THREE.Vector3(),
+        vel: new THREE.Vector3()
+      });
+    }
+
+    // 3. Scene 1 Starlight Particle Gift
+    const giftMasterGroup = new THREE.Group();
+    giftMasterGroup.visible = false;
+    scene.add(giftMasterGroup);
+
+    const giftHitSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(2.35, 16, 16),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+    );
+    giftMasterGroup.add(giftHitSphere);
+
+    const giftPartCount = 2600;
+    const giftPos = new Float32Array(giftPartCount * 3);
+    const giftHome = new Float32Array(giftPartCount * 3);
+    const giftVel = new Float32Array(giftPartCount * 3);
+    const giftCol = new Float32Array(giftPartCount * 3);
+    const giftGroupTag = new Uint8Array(giftPartCount);
+
+    for (let i = 0; i < giftPartCount; i++) {
+      let x = 0, y = 0, z = 0, tag = 0;
+      const c = new THREE.Color();
+
+      if (i < 1650) {
+        tag = 0;
+        const S = 1.25;
+        const face = i % 5;
+        const u = (Math.random() - 0.5) * 2 * S;
+        const v = (Math.random() - 0.5) * 2 * S;
+        if (face === 0) { x = u; y = -S; z = v; }
+        else if (face === 1) { x = S; y = u; z = v; }
+        else if (face === 2) { x = -S; y = u; z = v; }
+        else if (face === 3) { x = u; y = v; z = S; }
+        else { x = u; y = v; z = -S; }
+        c.set((Math.abs(x) < 0.22 || Math.abs(z) < 0.22) ? 0xfff5fa : 0xff7eb3);
+      } else if (i < 2150) {
+        tag = 1;
+        const S = 1.34;
+        x = (Math.random() - 0.5) * 2 * S;
+        y = 1.38 + (Math.random() - 0.5) * 0.28;
+        z = (Math.random() - 0.5) * 2 * S;
+        c.set((Math.abs(x) < 0.24 || Math.abs(z) < 0.24) ? 0xffffff : 0xff9ec2);
+      } else {
+        tag = 1;
+        const t = Math.random() * Math.PI * 2;
+        const denom = 1 + Math.sin(t) * Math.sin(t);
+        x = (0.85 * Math.cos(t)) / denom + (Math.random() - 0.5) * 0.14;
+        z = (0.85 * Math.sin(t) * Math.cos(t)) / denom + (Math.random() - 0.5) * 0.14;
+        y = 1.65 + Math.abs(Math.sin(t)) * 0.42 + (Math.random() - 0.5) * 0.1;
+        c.set(0xfff2f8);
+      }
+
+      x += (Math.random() - 0.5) * 0.06;
+      y += (Math.random() - 0.5) * 0.06;
+      z += (Math.random() - 0.5) * 0.06;
+
+      giftPos[i * 3] = giftHome[i * 3] = x;
+      giftPos[i * 3 + 1] = giftHome[i * 3 + 1] = y;
+      giftPos[i * 3 + 2] = giftHome[i * 3 + 2] = z;
+      giftGroupTag[i] = tag;
+
+      const dir = new THREE.Vector3(x, y + 0.5, z).normalize();
+      const spd = 2.8 + Math.random() * 5.2;
+      giftVel[i * 3] = dir.x * spd + (Math.random() - 0.5) * 2;
+      giftVel[i * 3 + 1] = Math.abs(dir.y) * spd + 1.8;
+      giftVel[i * 3 + 2] = dir.z * spd + (Math.random() - 0.5) * 2;
+
+      giftCol[i * 3] = c.r;
+      giftCol[i * 3 + 1] = c.g;
+      giftCol[i * 3 + 2] = c.b;
+    }
+
+    const giftGeo = new THREE.BufferGeometry();
+    giftGeo.setAttribute('position', new THREE.BufferAttribute(giftPos, 3));
+    giftGeo.setAttribute('color', new THREE.BufferAttribute(giftCol, 3));
+    const giftMat = new THREE.PointsMaterial({
+      size: 0.14,
+      map: softStarTex,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.95,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    giftMasterGroup.add(new THREE.Points(giftGeo, giftMat));
+
+    const innerHeartCount = 650;
+    const innerHeartPos = new Float32Array(innerHeartCount * 3);
+    const innerHeartCol = new Float32Array(innerHeartCount * 3);
+    for (let i = 0; i < innerHeartCount; i++) {
+      const t = Math.random() * Math.PI * 2;
+      const u = (Math.random() - 0.5) * 2;
+      const s = 0.048 * Math.sqrt(1 - u * u * 0.6);
+      innerHeartPos[i * 3] = (16 * Math.pow(Math.sin(t), 3)) * s;
+      innerHeartPos[i * 3 + 1] = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * s + 0.1;
+      innerHeartPos[i * 3 + 2] = (u * 4.5) * s;
+      const c = new THREE.Color(0xff4d94).lerp(new THREE.Color(0xffffff), Math.random() * 0.5);
+      innerHeartCol[i * 3] = c.r;
+      innerHeartCol[i * 3 + 1] = c.g;
+      innerHeartCol[i * 3 + 2] = c.b;
+    }
+    const innerHeartGeo = new THREE.BufferGeometry();
+    innerHeartGeo.setAttribute('position', new THREE.BufferAttribute(innerHeartPos, 3));
+    innerHeartGeo.setAttribute('color', new THREE.BufferAttribute(innerHeartCol, 3));
+    const innerHeartMesh = new THREE.Points(
+      innerHeartGeo,
+      new THREE.PointsMaterial({
+        size: 0.13,
+        map: softStarTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    giftMasterGroup.add(innerHeartMesh);
+
+    const giftRing1 = new THREE.Mesh(
+      new THREE.TorusGeometry(2.35, 0.014, 12, 100),
+      new THREE.MeshBasicMaterial({ color: 0xffb3d1, transparent: true, opacity: 0.5 })
+    );
+    giftRing1.rotation.x = Math.PI / 2.2;
+    giftMasterGroup.add(giftRing1);
+
+    let isGiftUnboxed = false;
+    let unboxTimer = 0;
+
+    function resetGiftParticles() {
+      isGiftUnboxed = false;
+      unboxTimer = 0;
+      giftMat.opacity = 0.95;
+      for (let i = 0; i < giftPartCount * 3; i++) {
+        giftPos[i] = giftHome[i];
+      }
+      giftGeo.attributes.position.needsUpdate = true;
+    }
+
+    function triggerOpenGift() {
+      if (isGiftUnboxed) return;
+      autoStartMusic();
+      isGiftUnboxed = true;
+      unboxTimer = 0.001;
+      setTimeout(() => {
+        switchScene(2);
+      }, 950);
+    }
+
+    // ------------------------------------------------------------
+    // 4. PRE-GALAXY COSMIC WARP & CONSTELLATION HEART (SCENE 4)
+    // ------------------------------------------------------------
+    const warpGatewayGroup = new THREE.Group();
+    warpGatewayGroup.visible = false;
+    scene.add(warpGatewayGroup);
+
+    // High-speed starlight tunnel streaks streaming toward camera
+    const warpStreakCount = 1600;
+    const warpPos = new Float32Array(warpStreakCount * 3);
+    const warpCol = new Float32Array(warpStreakCount * 3);
+    const warpMeta = [];
+
+    for (let i = 0; i < warpStreakCount; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const rad = 1.1 + Math.pow(Math.random(), 0.65) * 11.5;
+      const z = -25 + Math.random() * 34;
+
+      warpPos[i * 3] = Math.cos(ang) * rad;
+      warpPos[i * 3 + 1] = Math.sin(ang) * rad;
+      warpPos[i * 3 + 2] = z;
+
+      const c = new THREE.Color().setHSL(0.92 + Math.random() * 0.06, 0.92, 0.72 + Math.random() * 0.25);
+      warpCol[i * 3] = c.r;
+      warpCol[i * 3 + 1] = c.g;
+      warpCol[i * 3 + 2] = c.b;
+
+      warpMeta.push({ ang, rad, z, spd: 14 + Math.random() * 18 });
+    }
+    const warpGeo = new THREE.BufferGeometry();
+    warpGeo.setAttribute('position', new THREE.BufferAttribute(warpPos, 3));
+    warpGeo.setAttribute('color', new THREE.BufferAttribute(warpCol, 3));
+    const warpPoints = new THREE.Points(
+      warpGeo,
+      new THREE.PointsMaterial({
+        size: 0.17,
+        map: softStarTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.94,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    warpGatewayGroup.add(warpPoints);
+
+    // Concentric shockwave portal rings
+    const portalRings = [];
+    for (let r = 0; r < 5; r++) {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(1.4 + r * 0.95, 0.02 + r * 0.004, 16, 128),
+        new THREE.MeshBasicMaterial({
+          color: r % 2 === 0 ? 0xff80b5 : 0xffd9e8,
+          transparent: true,
+          opacity: 0.48 - r * 0.06,
+          blending: THREE.AdditiveBlending
+        })
+      );
+      ring.position.z = -r * 1.6;
+      warpGatewayGroup.add(ring);
+      portalRings.push(ring);
+    }
+
+    // Converging 3D Constellation Heart assembling in the center of the portal
+    const convHeartCount = 1500;
+    const convHeartPos = new Float32Array(convHeartCount * 3);
+    const convHeartTarget = new Float32Array(convHeartCount * 3);
+    const convHeartScatter = new Float32Array(convHeartCount * 3);
+    const convHeartCol = new Float32Array(convHeartCount * 3);
+
+    for (let i = 0; i < convHeartCount; i++) {
+      const t = Math.random() * Math.PI * 2;
+      const u = (Math.random() - 0.5) * 2;
+      const s = 0.145 * Math.sqrt(1 - u * u * 0.6);
+      convHeartTarget[i * 3] = (16 * Math.pow(Math.sin(t), 3)) * s;
+      convHeartTarget[i * 3 + 1] = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * s;
+      convHeartTarget[i * 3 + 2] = (u * 5.2) * s;
+
+      convHeartScatter[i * 3] = (Math.random() - 0.5) * 18;
+      convHeartScatter[i * 3 + 1] = (Math.random() - 0.5) * 14;
+      convHeartScatter[i * 3 + 2] = -8 + (Math.random() - 0.5) * 12;
+
+      convHeartPos[i * 3] = convHeartScatter[i * 3];
+      convHeartPos[i * 3 + 1] = convHeartScatter[i * 3 + 1];
+      convHeartPos[i * 3 + 2] = convHeartScatter[i * 3 + 2];
+
+      const c = new THREE.Color().setHSL(0.93 + Math.random() * 0.05, 0.95, 0.72 + Math.random() * 0.25);
+      convHeartCol[i * 3] = c.r;
+      convHeartCol[i * 3 + 1] = c.g;
+      convHeartCol[i * 3 + 2] = c.b;
+    }
+
+    const convHeartGeo = new THREE.BufferGeometry();
+    convHeartGeo.setAttribute('position', new THREE.BufferAttribute(convHeartPos, 3));
+    convHeartGeo.setAttribute('color', new THREE.BufferAttribute(convHeartCol, 3));
+    const convHeartPoints = new THREE.Points(
+      convHeartGeo,
+      new THREE.PointsMaterial({
+        size: 0.14,
+        map: softStarTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.98,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    warpGatewayGroup.add(convHeartPoints);
+
+    let warpAssembleFactor = 0; // 0 = scattered, 1 = locked into 3D heart
+    let warpBurstBoost = 0;
+
+    function resetWarpGateway() {
+      warpAssembleFactor = 0.05;
+      warpBurstBoost = 1.6;
+      for (let i = 0; i < convHeartCount * 3; i++) {
+        convHeartPos[i] = convHeartScatter[i];
+      }
+      convHeartGeo.attributes.position.needsUpdate = true;
+    }
+
+    function triggerWarpBurst() {
+      warpBurstBoost = 2.8;
+      warpAssembleFactor = 0.25;
+    }
+
+    // 5. Grand 3D Galaxy Vortex & Volumetric Particle Heart (SCENE 5)
+    const galaxyGroup = new THREE.Group();
+    galaxyGroup.visible = false;
+    scene.add(galaxyGroup);
+
+    const diskCount = 4600;
+    const diskPos = new Float32Array(diskCount * 3);
+    const diskCol = new Float32Array(diskCount * 3);
+    const diskMeta = [];
+    const cCore = new THREE.Color(0xffffff);
+    const cPink = new THREE.Color(0xff80b5);
+    const cDeep = new THREE.Color(0xb82964);
+
+    for (let i = 0; i < diskCount; i++) {
+      const radius = 0.75 + Math.pow(Math.random(), 0.75) * 8.6;
+      const arm = i % 4;
+      const angle = (arm * Math.PI * 2) / 4 + radius * 0.88 + (Math.random() - 0.5) * (0.42 + radius * 0.055);
+      const y = (Math.random() - 0.5) * (0.52 * (1 - radius / 10.2));
+      diskPos[i * 3] = Math.cos(angle) * radius;
+      diskPos[i * 3 + 1] = y;
+      diskPos[i * 3 + 2] = Math.sin(angle) * radius;
+
+      const c = cCore.clone();
+      if (radius < 2.8) c.lerp(cPink, (radius - 0.75) / 2.05);
+      else c.lerp(cDeep, Math.min(1, (radius - 2.8) / 6.2));
+      diskCol[i * 3] = c.r;
+      diskCol[i * 3 + 1] = c.g;
+      diskCol[i * 3 + 2] = c.b;
+      diskMeta.push({ radius, angle, speed: 0.16 + (1.3 / (radius + 0.7)) * 0.14 });
+    }
+
+    const diskGeo = new THREE.BufferGeometry();
+    diskGeo.setAttribute('position', new THREE.BufferAttribute(diskPos, 3));
+    diskGeo.setAttribute('color', new THREE.BufferAttribute(diskCol, 3));
+    const diskPoints = new THREE.Points(
+      diskGeo,
+      new THREE.PointsMaterial({
+        size: 0.15,
+        map: softStarTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.92,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    galaxyGroup.add(diskPoints);
+
+    const galHeartCount = 1900;
+    const galHeartPos = new Float32Array(galHeartCount * 3);
+    const galHeartCol = new Float32Array(galHeartCount * 3);
+    for (let i = 0; i < galHeartCount; i++) {
+      const t = Math.random() * Math.PI * 2;
+      const u = (Math.random() - 0.5) * 2;
+      const shell = 0.82 + Math.random() * 0.22;
+      const scale = 0.132 * shell * Math.sqrt(1 - u * u * 0.62);
+      galHeartPos[i * 3] = (16 * Math.pow(Math.sin(t), 3)) * scale;
+      galHeartPos[i * 3 + 1] = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * scale + 2.45;
+      galHeartPos[i * 3 + 2] = (u * 5.6 * shell) * scale;
+      const c = new THREE.Color().setHSL(0.92 + Math.random() * 0.05, 0.95, 0.68 + Math.random() * 0.26);
+      galHeartCol[i * 3] = c.r;
+      galHeartCol[i * 3 + 1] = c.g;
+      galHeartCol[i * 3 + 2] = c.b;
+    }
+    const galHeartGeo = new THREE.BufferGeometry();
+    galHeartGeo.setAttribute('position', new THREE.BufferAttribute(galHeartPos, 3));
+    galHeartGeo.setAttribute('color', new THREE.BufferAttribute(galHeartCol, 3));
+    const galHeartPoints = new THREE.Points(
+      galHeartGeo,
+      new THREE.PointsMaterial({
+        size: 0.13,
+        map: softStarTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.96,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    galaxyGroup.add(galHeartPoints);
+
+    const labelsLayer = document.getElementById('orbitLabelsLayer');
+    let selectedWishIndex = 0;
+    let galaxySurge = 0;
+
+    function updateGalaxyQuoteUI(idx) {
+      selectedWishIndex = (idx + thaiWishes.length) % thaiWishes.length;
+      const labelEl = document.getElementById('galaxyStarLabel');
+      const quoteEl = document.getElementById('galaxyThaiQuote');
+      quoteEl.style.opacity = 0;
+      quoteEl.style.transform = 'translateY(5px)';
+      setTimeout(() => {
+        labelEl.textContent = `✦ ดวงที่ #${String(selectedWishIndex + 1).padStart(2, '0')} / 17 • แตะป้ายรอบวงแหวนหรือกดปุ่มด้านล่างได้เลย ✦`;
+        quoteEl.textContent = thaiWishes[selectedWishIndex];
+        quoteEl.style.opacity = 1;
+        quoteEl.style.transform = 'translateY(0)';
+      }, 140);
+      document.querySelectorAll('.orbit-star-pill').forEach((el, i) => {
+        el.classList.toggle('selected', i === selectedWishIndex);
+      });
+    }
+
+    function nextGalaxyWish() {
+      updateGalaxyQuoteUI(selectedWishIndex + 1);
+      galaxySurge = 0.8;
+    }
+
+    function prevGalaxyWish() {
+      updateGalaxyQuoteUI(selectedWishIndex - 1);
+      galaxySurge = 0.8;
+    }
+
+    function triggerGalaxySurge() {
+      galaxySurge = 1.45;
+    }
+
+    const orbitAnchors = thaiWishes.map((_, idx) => {
+      const r = 3.3 + (idx % 3) * 1.45;
+      const angle = (idx / 17) * Math.PI * 2;
+      const y = ((idx % 5) - 2) * 0.22;
+
+      const pill = document.createElement('button');
+      pill.className = 'orbit-star-pill' + (idx === 0 ? ' selected' : '');
+      pill.textContent = `✦ #${idx + 1}`;
+      pill.onclick = (ev) => {
+        ev.stopPropagation();
+        updateGalaxyQuoteUI(idx);
+        galaxySurge = 0.75;
+      };
+      labelsLayer.appendChild(pill);
+      return { idx, r, angle, y, pill };
+    });
+
+    // 6. Finale Rising Hearts (SCENE 7)
+    const finaleGroup = new THREE.Group();
+    finaleGroup.visible = false;
+    scene.add(finaleGroup);
+
+    const finaleHeartCount = 260;
+    const fPos = new Float32Array(finaleHeartCount * 3);
+    const fSpeed = new Float32Array(finaleHeartCount);
+    for (let i = 0; i < finaleHeartCount; i++) {
+      fPos[i * 3] = (Math.random() - 0.5) * 18;
+      fPos[i * 3 + 1] = (Math.random() - 0.5) * 14;
+      fPos[i * 3 + 2] = (Math.random() - 0.5) * 10;
+      fSpeed[i] = 0.8 + Math.random() * 1.6;
+    }
+    const fGeo = new THREE.BufferGeometry();
+    fGeo.setAttribute('position', new THREE.BufferAttribute(fPos, 3));
+    const fPoints = new THREE.Points(
+      fGeo,
+      new THREE.PointsMaterial({
+        size: 0.24,
+        color: 0xff9ec2,
+        map: softStarTex,
+        transparent: true,
+        opacity: 0.88,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    finaleGroup.add(fPoints);
+
+    function triggerFinaleLoveBurst() {
+      for (let i = 0; i < finaleHeartCount; i++) {
+        fSpeed[i] = 3.5 + Math.random() * 4.5;
+      }
+      setTimeout(() => {
+        for (let i = 0; i < finaleHeartCount; i++) {
+          fSpeed[i] = 0.8 + Math.random() * 1.6;
+        }
+      }, 900);
+    }
+
+    // Raycaster & Smooth Pointer Interaction
+    const raycaster = new THREE.Raycaster();
+    const ndcPointer = new THREE.Vector2();
+    const targetCamPos = new THREE.Vector3(0, 1.5, 11);
+    const targetCamLook = new THREE.Vector3(0, 0, 0);
+    const currentCamLook = new THREE.Vector3(0, 0, 0);
+
+    function switchScene(idx) {
+      if (idx < 0 || idx >= totalScenes) return;
+      if (idx >= 1) autoStartMusic();
+
+      document.querySelectorAll('.scene').forEach((s, i) => {
+        s.classList.toggle('active', i === idx);
+      });
+      document.querySelectorAll('.p-dot').forEach((d, i) => {
+        d.classList.toggle('active', i === idx);
+      });
+      document.getElementById('topEyebrow').textContent = sceneTitles[idx];
+      activeScene = idx;
+
+      introFxGroup.visible = (idx === 0);
+      giftMasterGroup.visible = (idx === 1);
+      warpGatewayGroup.visible = (idx === 4);
+      galaxyGroup.visible = (idx === 5);
+      finaleGroup.visible = (idx === 7);
+
+      if (idx === 1) {
+        resetGiftParticles();
+        targetCamPos.set(0, 1.35, 6.6);
+        targetCamLook.set(0, 0.2, 0);
+      } else if (idx === 3) {
+        runLetterTypewriter();
+        targetCamPos.set(0, 1.2, 11);
+        targetCamLook.set(0, 0, 0);
+      } else if (idx === 4) {
+        resetWarpGateway();
+        targetCamPos.set(0, 0.4, 9.8);
+        targetCamLook.set(0, 0, -1);
+      } else if (idx === 5) {
+        triggerGalaxySurge();
+        targetCamPos.set(0, 4.7, 11.4);
+        targetCamLook.set(0, 0.55, 0);
+      } else {
+        targetCamPos.set(0, 1.5, 11);
+        targetCamLook.set(0, 0, 0);
+      }
+    }
+
+    let pointerX = 0, pointerY = 0;
+    let galRotY = 0, galVelY = 0.0028, galTiltX = 0;
+    let isDragging = false, prevX = 0, prevY = 0, dragDistance = 0;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      dragDistance = 0;
+      prevX = e.clientX;
+      prevY = e.clientY;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+      pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+
+      if (!isDragging) return;
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      dragDistance += Math.hypot(dx, dy);
+
+      if (activeScene === 5) {
+        galVelY = dx * 0.0055;
+        galRotY += galVelY;
+        galTiltX = Math.max(-0.42, Math.min(0.42, galTiltX + dy * 0.003));
+      }
+      prevX = e.clientX;
+      prevY = e.clientY;
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+
+      if (activeScene === 1 && dragDistance < 10) {
+        ndcPointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        ndcPointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(ndcPointer, camera);
+        const hits = raycaster.intersectObject(giftHitSphere, false);
+        if (hits.length > 0) {
+          triggerOpenGift();
+        }
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const finalePhrases = [
+      "สุขสันต์วันเกิดอายุ 17 ปีนะคุณใกล้ 🎂",
+      "ขอให้เป็นปีที่ละมุนหัวใจที่สุดเลย 🤍",
+      "ชอบความเป็นตัวเองและรอยยิ้มของคุณใกล้เสมอ ✨",
+      "คอยส่งกำลังใจให้ตรงนี้ไม่เปลี่ยนเลยนะ 🌸"
+    ];
+    let fIdx = 0;
+    setInterval(() => {
+      const el = document.getElementById('finaleText');
+      if (!el) return;
+      el.style.opacity = 0;
+      el.style.transform = 'translateY(8px)';
+      setTimeout(() => {
+        fIdx = (fIdx + 1) % finalePhrases.length;
+        el.textContent = finalePhrases[fIdx];
+        el.style.opacity = 1;
+        el.style.transform = 'translateY(0)';
+      }, 380);
+    }, 3200);
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      const desiredX = targetCamPos.x + pointerX * 0.5;
+      const desiredY = targetCamPos.y - pointerY * 0.32;
+      camera.position.x += (desiredX - camera.position.x) * 0.08;
+      camera.position.y += (desiredY - camera.position.y) * 0.08;
+      camera.position.z += (targetCamPos.z - camera.position.z) * 0.08;
+
+      currentCamLook.lerp(targetCamLook, 0.09);
+      camera.lookAt(currentCamLook);
+
+      bgStars.rotation.y = elapsed * 0.018;
+      bgStars.rotation.x = Math.sin(elapsed * 0.08) * 0.04;
+
+      if (activeScene === 0) {
+        gyroRing1.rotation.x = Math.sin(elapsed * 0.45) * 0.7 + 0.5;
+        gyroRing1.rotation.y = elapsed * 0.28;
+        gyroRing2.rotation.x = Math.cos(elapsed * 0.38) * 0.8 - 0.3;
+        gyroRing2.rotation.z = -elapsed * 0.22;
+        gyroRing3.rotation.y = -elapsed * 0.14;
+        gyroRing3.rotation.x = 0.65;
+
+        const dPosAttr = introDustGeo.attributes.position;
+        for (let i = 0; i < introDustCount; i++) {
+          const m = introDustMeta[i];
+          m.ang += m.spd * dt;
+          dPosAttr.array[i * 3] = Math.cos(m.ang) * m.r;
+          dPosAttr.array[i * 3 + 2] = Math.sin(m.ang) * m.r - 1.5;
+        }
+        dPosAttr.needsUpdate = true;
+
+        for (let i = 0; i < shootingStars.length; i++) {
+          const s = shootingStars[i];
+          if (!s.active) {
+            s.timer -= dt;
+            if (s.timer <= 0) {
+              s.active = true;
+              s.pos.set(6 + Math.random() * 6, 3 + Math.random() * 4, -2 - Math.random() * 5);
+              s.vel.set(-11 - Math.random() * 5, -5 - Math.random() * 3, 0);
+              s.mesh.position.copy(s.pos);
+              s.mesh.material.opacity = 0.85;
+            }
+          } else {
+            s.mesh.position.addScaledVector(s.vel, dt);
+            s.mesh.material.opacity -= dt * 0.75;
+            if (s.mesh.material.opacity <= 0 || s.mesh.position.x < -14) {
+              s.active = false;
+              s.mesh.material.opacity = 0;
+              s.timer = 1.6 + Math.random() * 2.8;
+            }
+          }
+        }
+      }
+
+      if (activeScene === 1) {
+        giftRing1.rotation.z = elapsed * 0.65;
+        const coreBeat = 1 + Math.pow(Math.sin(elapsed * 3.6), 6) * 0.16;
+        innerHeartMesh.scale.set(coreBeat, coreBeat, coreBeat);
+        innerHeartMesh.rotation.y = elapsed * 0.9;
+
+        if (!isGiftUnboxed) {
+          giftMasterGroup.rotation.y = Math.sin(elapsed * 0.9) * 0.3 + elapsed * 0.22;
+          giftMasterGroup.position.y = Math.sin(elapsed * 2.0) * 0.1;
+        } else {
+          unboxTimer += dt;
+          const pAttr = giftGeo.attributes.position;
+          for (let i = 0; i < giftPartCount; i++) {
+            const mult = giftGroupTag[i] === 1 ? 1.45 : 1.0;
+            pAttr.array[i * 3] += giftVel[i * 3] * dt * mult;
+            pAttr.array[i * 3 + 1] += giftVel[i * 3 + 1] * dt * mult;
+            pAttr.array[i * 3 + 2] += giftVel[i * 3 + 2] * dt * mult;
+          }
+          pAttr.needsUpdate = true;
+          giftMat.opacity = Math.max(0, 0.95 - unboxTimer * 0.9);
+          innerHeartMesh.scale.setScalar(1 + unboxTimer * 1.4);
+        }
+      }
+
+      // Scene 4: Cosmic Warp Tunnel + Converging Constellation Heart
+      if (activeScene === 4) {
+        warpAssembleFactor = Math.min(1, warpAssembleFactor + dt * 0.42);
+        if (warpBurstBoost > 0) {
+          warpBurstBoost = Math.max(0, warpBurstBoost - dt * 1.6);
+        }
+
+        const speedMult = 1 + warpBurstBoost * 2.5;
+        const wAttr = warpGeo.attributes.position;
+        for (let i = 0; i < warpStreakCount; i++) {
+          const m = warpMeta[i];
+          m.ang += (0.45 + warpBurstBoost * 0.9) * dt;
+          m.z += m.spd * dt * speedMult;
+          if (m.z > 9) {
+            m.z = -25;
+          }
+          const r = m.rad * (1 + warpBurstBoost * 0.14 * Math.sin(m.z * 0.3));
+          wAttr.array[i * 3] = Math.cos(m.ang) * r;
+          wAttr.array[i * 3 + 1] = Math.sin(m.ang) * r;
+          wAttr.array[i * 3 + 2] = m.z;
+        }
+        wAttr.needsUpdate = true;
+
+        portalRings.forEach((ring, idx) => {
+          ring.rotation.z = elapsed * (0.4 + idx * 0.15) * (1 + warpBurstBoost);
+          const pulse = 1 + Math.sin(elapsed * 3.2 - idx) * 0.06 + warpBurstBoost * 0.12;
+          ring.scale.set(pulse, pulse, 1);
+        });
+
+        // Assemble scatter stars smoothly into a glowing 3D heart
+        const cAttr = convHeartGeo.attributes.position;
+        const ease = 1 - Math.pow(1 - warpAssembleFactor, 3);
+        for (let i = 0; i < convHeartCount; i++) {
+          const sx = convHeartScatter[i * 3];
+          const sy = convHeartScatter[i * 3 + 1];
+          const sz = convHeartScatter[i * 3 + 2];
+          const tx = convHeartTarget[i * 3];
+          const ty = convHeartTarget[i * 3 + 1];
+          const tz = convHeartTarget[i * 3 + 2];
+
+          cAttr.array[i * 3] = sx + (tx - sx) * ease;
+          cAttr.array[i * 3 + 1] = sy + (ty - sy) * ease;
+          cAttr.array[i * 3 + 2] = sz + (tz - sz) * ease;
+        }
+        cAttr.needsUpdate = true;
+
+        const heartPulse = 1 + Math.pow(Math.sin(elapsed * 3.8), 6) * 0.15 + warpBurstBoost * 0.18;
+        convHeartPoints.scale.set(heartPulse, heartPulse, heartPulse);
+        convHeartPoints.rotation.y = Math.sin(elapsed * 0.8) * 0.45;
+      }
+
+      if (activeScene === 5) {
+        if (!isDragging) {
+          galVelY += (0.0028 - galVelY) * 0.05;
+          galRotY += galVelY;
+        }
+        if (galaxySurge > 0) {
+          galaxySurge = Math.max(0, galaxySurge - dt * 1.25);
+        }
+
+        galaxyGroup.rotation.y = galRotY;
+        galaxyGroup.rotation.x = galTiltX;
+
+        const dAttr = diskGeo.attributes.position;
+        const speedBoost = 1 + galaxySurge * 2.4;
+        for (let i = 0; i < diskCount; i++) {
+          const m = diskMeta[i];
+          m.angle += m.speed * dt * speedBoost;
+          const r = m.radius * (1 + galaxySurge * 0.08 * Math.sin(m.radius * 0.65));
+          dAttr.array[i * 3] = Math.cos(m.angle) * r;
+          dAttr.array[i * 3 + 2] = Math.sin(m.angle) * r;
+        }
+        dAttr.needsUpdate = true;
+
+        const beat = 1 + Math.pow(Math.sin(elapsed * 3.4), 6) * 0.12 + galaxySurge * 0.14;
+        galHeartPoints.scale.set(beat, beat, beat);
+        galHeartPoints.position.y = Math.sin(elapsed * 1.6) * 0.12;
+        galHeartPoints.rotation.y = -galRotY * 0.65;
+
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        galaxyGroup.updateMatrixWorld();
+
+        orbitAnchors.forEach((item) => {
+          const ang = item.angle + elapsed * 0.22;
+          const vec = new THREE.Vector3(Math.cos(ang) * item.r, item.y, Math.sin(ang) * item.r);
+          vec.applyMatrix4(galaxyGroup.matrixWorld);
+          vec.project(camera);
+
+          const x = (vec.x * 0.5 + 0.5) * w;
+          const y = (-vec.y * 0.5 + 0.5) * h;
+          const visible = vec.z < 1;
+
+          item.pill.style.display = visible ? 'block' : 'none';
+          if (visible) {
+            const depthScale = Math.max(0.78, Math.min(1.18, 1.15 - vec.z * 0.22));
+            item.pill.style.left = `${x}px`;
+            item.pill.style.top = `${y}px`;
+            item.pill.style.opacity = item.idx === selectedWishIndex ? '1' : '0.84';
+            item.pill.style.transform = `translate(-50%, -50%) scale(${depthScale})`;
+          }
+        });
+      }
+
+      if (activeScene === 7) {
+        const fAttr = fGeo.attributes.position;
+        for (let i = 0; i < finaleHeartCount; i++) {
+          fAttr.array[i * 3 + 1] += fSpeed[i] * dt;
+          if (fAttr.array[i * 3 + 1] > 7) {
+            fAttr.array[i * 3 + 1] = -7;
+          }
+        }
+        fAttr.needsUpdate = true;
+      }
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+<script>
+/* =========================================================
+   WARP UPGRADE : ความเร็วแสง -> แสงวาบ -> ก่อตัวเป็นกาแล็กซี
+   ต้องโหลด "หลัง" สคริปต์หลักของเว็บ
+   ========================================================= */
+(() => {
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const smooth = (a, b, v) => { const x = clamp((v - a) / (b - a)); return x * x * (3 - 2 * x); };
+
+  // ---------- เส้นแสงความเร็วแสง ----------
+  const N = 2400;
+  const pos = new Float32Array(N * 6);
+  const col = new Float32Array(N * 6);
+  const stars = [];
+  const palette = [0xffffff, 0xff9ec2, 0xff4d94, 0xc9a6ff, 0xa8d8ff];
+  for (let i = 0; i < N; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = 0.5 + Math.pow(Math.random(), 0.8) * 16;
+    stars.push({ x: Math.cos(a) * r, y: Math.sin(a) * r, z: -70 + Math.random() * 80, s: 0.6 + Math.random() * 0.8 });
+    const c = new THREE.Color(palette[i % palette.length]);
+    col.set([c.r, c.g, c.b, 0, 0, 0], i * 6); // หัวสว่าง หางจางหาย
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const mat = new THREE.LineBasicMaterial({
+    vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const streaks = new THREE.LineSegments(geo, mat);
+  streaks.frustumCulled = false;
+  streaks.visible = false;
+  scene.add(streaks);
+
+  // ---------- แสงวาบนุ่มๆ ----------
+  const flash = document.createElement('div');
+  flash.style.cssText = 'position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;' +
+    'background:radial-gradient(circle at 50% 50%,#fff 0%,rgba(255,170,210,.85) 18%,rgba(255,77,148,.25) 45%,transparent 72%)';
+  document.body.appendChild(flash);
+
+  // ---------- ข้อมูลสำหรับก่อตัวกาแล็กซี ----------
+  const diskY = new Float32Array(diskCount);
+  for (let i = 0; i < diskCount; i++) diskY[i] = diskPos[i * 3 + 1];
+  const heartHome = galHeartPos.slice();
+  const delay = Float32Array.from({ length: diskCount }, () => Math.random() * 0.35);
+
+  const title = document.querySelector('#scene-4 .warp-title-box');
+  title.style.transition = 'opacity .8s ease';
+  document.querySelector('#scene-4 .warp-title-box p').textContent = 'กำลังเดินทางด้วยความเร็วแสงสู่จักรวาลของคุณใกล้ ✨';
+  document.querySelector('#scene-4 .warp-btn-group button span').textContent = '⚡ วาร์ปอีกครั้ง';
+
+  let start = 0, last = 0, running = false;
+
+  function begin() {
+    start = last = performance.now();
+    running = true;
+    streaks.visible = true;
+    galaxyGroup.visible = false;
+    galTiltX = 0;
+    targetCamPos.set(0, 0.4, 9.8);
+    targetCamLook.set(0, 0, -1);
+    requestAnimationFrame(tick);
+  }
+
+  // คืนค่ากาแล็กซีและกล้องให้เป็นปกติ
+  function end() {
+    running = false;
+    streaks.visible = false;
+    flash.style.opacity = 0;
+    title.style.opacity = 1;
+    camera.fov = 48;
+    camera.updateProjectionMatrix();
+    for (let i = 0; i < diskCount; i++) diskGeo.attributes.position.array[i * 3 + 1] = diskY[i];
+    diskGeo.attributes.position.needsUpdate = true;
+    galHeartGeo.attributes.position.array.set(heartHome);
+    galHeartGeo.attributes.position.needsUpdate = true;
+  }
+
+  function tick(now) {
+    if (!running) return;
+    const t = (now - start) / 1000;
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+
+    // 1) เร่งความเร็ว -> ความเร็วแสง -> ชะลอ
+    const power = smooth(0, 1.8, t) * (1 - smooth(3.0, 4.4, t));
+    const speed = 5 + power * 95;
+    const len = 0.15 + power * power * 14;
+    for (let i = 0; i < N; i++) {
+      const s = stars[i];
+      s.z += speed * s.s * dt;
+      if (s.z > 10) s.z -= 80;
+      pos.set([s.x, s.y, s.z, s.x, s.y, s.z - len * s.s], i * 6);
+    }
+    geo.attributes.position.needsUpdate = true;
+    streaks.rotation.z += dt * (0.05 + power * 0.25);
+    mat.opacity = 1 - smooth(3.8, 5.0, t);
+    camera.fov = 48 + power * 34;
+    camera.updateProjectionMatrix();
+    title.style.opacity = 1 - smooth(1.4, 2.2, t);
+
+    // 2) แสงวาบตอนออกจากวาร์ป
+    flash.style.opacity = smooth(3.0, 3.6, t) * (1 - smooth(3.6, 4.8, t)) * 0.85;
+
+    // 3) ดาวหมุนวนเข้ามาก่อตัวเป็นกาแล็กซีและหัวใจ
+    if (t > 3.5) {
+      galaxyGroup.visible = true;
+      targetCamPos.set(0, 4.7, 11.4);
+      targetCamLook.set(0, 0.55, 0);
+      galRotY += 0.168 * dt;
+      galaxyGroup.rotation.set(0, galRotY, 0);
+
+      const form = clamp((t - 3.5) / 3.8);
+      const d = diskGeo.attributes.position.array;
+      for (let i = 0; i < diskCount; i++) {
+        const m = diskMeta[i];
+        m.angle += m.speed * dt;
+        const k = 1 - Math.pow(1 - clamp((form - delay[i]) / 0.65), 3);
+        const r = m.radius * k;
+        const a = m.angle - (1 - k) * 5;
+        d[i * 3] = Math.cos(a) * r;
+        d[i * 3 + 1] = diskY[i] * k;
+        d[i * 3 + 2] = Math.sin(a) * r;
+      }
+      diskGeo.attributes.position.needsUpdate = true;
+
+      const h = smooth(0.3, 1, form);
+      const hp = galHeartGeo.attributes.position.array;
+      for (let i = 0; i < galHeartCount * 3; i += 3) {
+        hp[i] = heartHome[i] * h;
+        hp[i + 1] = heartHome[i + 1] * h;
+        hp[i + 2] = heartHome[i + 2] * h;
+      }
+      galHeartGeo.attributes.position.needsUpdate = true;
+      galHeartPoints.rotation.y = -galRotY * 0.65;
+    }
+
+    // 4) ต่อเข้าฉาก 17 ดวงอัตโนมัติ
+    if (t > 7.6) { switchScene(5); return; }
+    requestAnimationFrame(tick);
+  }
+
+  const originalSwitch = switchScene;
+  switchScene = function (idx) {
+    if (idx < 0 || idx >= totalScenes) return;
+    const wasRunning = running;
+    if (running) end();
+    originalSwitch(idx);
+    warpGatewayGroup.visible = false; // ปิดวงแหวนกับหัวใจแบบเก่า
+    if (idx === 4) begin();
+    if (idx === 5 && wasRunning) galaxySurge = 0; // ไม่ให้ภาพกระตุกตอนต่อฉาก
+  };
+
+  triggerWarpBurst = function () { end(); begin(); };
+})();
+</script>
+</body>
+</html>
